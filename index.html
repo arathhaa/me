@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARATA</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;color:#fff;font-family:Inter,system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow-x:hidden}
+canvas{position:fixed;inset:0;pointer-events:none}
+#stars{z-index:0}#kupu{z-index:1}
+#enter{position:fixed;inset:0;background:#000;z-index:10;display:flex;align-items:center;justify-content:center;cursor:pointer;letter-spacing:3px;font-weight:600;border:0;color:#fff;font-size:17px;font-family:inherit;width:100%;transition:opacity .6s}
+#enter.hide{opacity:0;pointer-events:none}
+#mute{position:fixed;top:18px;left:18px;z-index:5;background:none;border:0;color:#fff;font-size:20px;cursor:pointer}
+main{position:relative;z-index:2;width:min(92vw,420px);padding:60px 0;text-align:center}
+.avatar,.rbx-img,.cover{object-fit:cover;background:#222}
+.profile{display:flex;gap:18px;align-items:center;text-align:left;justify-content:center}
+.avatar{width:82px;height:82px;border-radius:50%;box-shadow:0 0 20px #ffffff30;flex:none}
+.name{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:28px;font-weight:800}
+.badges{display:flex;gap:10px;padding:7px 10px;border:1px solid #ffffff1c;border-radius:9px;box-shadow:0 0 16px #ffffff25;font-size:14px}
+.blue{color:#45a9ee}
+.bio{font-weight:600;font-size:15px;margin-top:6px;line-height:1.35}
+.join{color:#777;font-size:12px;margin-top:4px}
+.rbx{position:relative;display:flex;gap:12px;align-items:center;text-align:left;margin-top:22px;padding:18px;border:1px solid #ffffff1c;border-radius:22px;background:#0c0c0ccc;overflow:hidden}
+.rbx-img{width:58px;height:58px;border-radius:12px;flex:none}
+.rbx b{font-size:16px}
+.user{color:#888;font-size:12px;margin:4px 0 8px}
+.btn{display:inline-block;background:#87cdf0;color:#111;font-size:13px;font-weight:600;padding:7px 14px;border-radius:7px;text-decoration:none}
+.tag{position:absolute;right:20px;top:14px;color:#555;font-size:12px;font-weight:600}
+.meteor{position:absolute;width:2px;height:38px;background:linear-gradient(#fff0,#fff);transform:rotate(38deg);opacity:0;animation:jatuh 4s linear infinite}
+@keyframes jatuh{0%{translate:40px -60px;opacity:0}15%{opacity:.6}50%,100%{translate:-60px 90px;opacity:0}}
+.links{display:flex;justify-content:center;gap:20px;margin-top:28px;font-size:24px}
+.links a{color:#fff;filter:drop-shadow(0 0 8px #fff9);transition:transform .2s}
+.links a:hover{transform:scale(1.2)}
+.stats{display:flex;justify-content:center;gap:14px;margin-top:28px;font-size:13px;font-weight:600}
+.stats span+span{border-left:1px solid #444;padding-left:14px}
+.music{margin-top:30px}
+.cover{width:56px;height:56px;border-radius:12px}
+.title{font-weight:600;margin:12px 0 8px}
+.bar{display:flex;align-items:center;gap:10px;font-size:12px;color:#999;padding:0 10px}
+input[type=range]{flex:1;min-width:0;height:3px;accent-color:#fff}
+#play{background:none;border:0;color:#ddd;font-size:17px;cursor:pointer;width:20px}
+</style>
+</head>
+<body>
+<canvas id="stars"></canvas>
+<canvas id="kupu"></canvas>
+<button id="enter">[ click anywhere to enter ]</button>
+<button id="mute" aria-label="Suara"><i class="fa-solid fa-volume-high"></i></button>
+
+<main>
+  <!-- PROFIL -->
+  <section class="profile">
+    <img class="avatar" src="profil.jpg" alt="Foto profil">
+    <div>
+      <div class="name">
+        <h1 id="nama"></h1>
+        <div class="badges">
+          <i class="fa-solid fa-certificate blue"></i><i class="fa-regular fa-gem"></i>
+          <i class="fa-solid fa-code"></i><i class="fa-regular fa-star"></i><i class="fa-solid fa-dollar-sign"></i>
+        </div>
+      </div>
+      <p class="bio" id="bio"></p>
+      <p class="join" id="join"></p>
+    </div>
+  </section>
+
+  <!-- PROFIL ROBLOX -->
+  <section class="rbx">
+    <img class="rbx-img" src="roblox.jpg" alt="Avatar Roblox">
+    <div>
+      <b id="nick"></b>
+      <p class="user"><i class="fa-solid fa-star"></i> <span id="uname"></span></p>
+      <a class="btn" id="rlink" target="_blank" rel="noopener">View Profile</a>
+    </div>
+    <span class="tag"><i class="fa-solid fa-cube"></i> Roblox</span>
+    <i class="meteor" style="right:100px;top:20px"></i>
+    <i class="meteor" style="right:30px;top:40px;animation-delay:1.3s"></i>
+    <i class="meteor" style="right:60px;top:70px;animation-delay:2.6s"></i>
+  </section>
+
+  <nav class="links" id="links"></nav>
+
+  <div class="stats">
+    <span><i class="fa-solid fa-eye"></i> <span id="views">...</span></span>
+    <span><i class="fa-solid fa-location-dot"></i> <span id="lokasi"></span></span>
+  </div>
+
+  <!-- SAMPUL LAGU -->
+  <section class="music">
+    <img class="cover" src="sampul.jpg" alt="Sampul lagu">
+    <p class="title" id="judul"></p>
+    <div class="bar">
+      <span id="now">0:00</span>
+      <input type="range" id="seek" value="0" max="100" aria-label="Posisi lagu">
+      <span id="dur">0:00</span>
+      <button id="play" aria-label="Putar atau jeda"><i class="fa-solid fa-play"></i></button>
+    </div>
+  </section>
+</main>
+<audio id="lagu" src="lagu.mp3" loop preload="metadata"></audio>
+
+<script>
+// ====== ISI DI SINI ======
+const DATA = {
+  nama: "ARATA",
+  bio: "keep on role playing",
+  bergabung: "Joined on 5 November 2025",
+  nickRoblox: "aratalk.",
+  userRoblox: "re_aratta",
+  linkRoblox: "https://www.roblox.com/search/users?keyword=re_aratta", // ganti ke link profil asli
+  lokasi: "Jawa Tengah",
+  judulLagu: "Love Me Not - Ravyn Lenae",
+  idCounter: "arata-re_aratta", // nama unik untuk hitungan penonton
+  link: { // isi link asli, kosongkan "" untuk menyembunyikan ikon
+    spider: "",
+    spotify: "https://open.spotify.com/user/31p4q4ck7qa3cxh7n72obzzf5imu",
+    tiktok: "https://www.tiktok.com/@arataawl",
+    discord: "https://discord.com/users/1336569974650568728",
+    email: "mailto:r.meannder@gmail.com",
+    bolt: ""
+  }
+};
+// =========================
+
+const $ = id => document.getElementById(id);
+// Kotak abu-abu kalau foto belum diupload
+document.querySelectorAll("img").forEach(i => {
+  const ganti = () => { i.onerror = null; i.src = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='10'><rect width='10' height='10' fill='%23333'/></svg>"; };
+  i.onerror = ganti; if (i.complete && !i.naturalWidth) ganti();
+});
+$("nama").textContent = DATA.nama;
+$("bio").textContent = DATA.bio;
+$("join").textContent = DATA.bergabung;
+$("nick").textContent = DATA.nickRoblox;
+$("uname").textContent = DATA.userRoblox;
+$("rlink").href = DATA.linkRoblox;
+$("lokasi").textContent = DATA.lokasi;
+$("judul").textContent = DATA.judulLagu;
+
+const ikon = {spider:"fa-solid fa-spider",spotify:"fa-brands fa-spotify",tiktok:"fa-brands fa-tiktok",discord:"fa-brands fa-discord",email:"fa-solid fa-envelope",bolt:"fa-solid fa-bolt"};
+for (const [k, url] of Object.entries(DATA.link)) {
+  if (!url) continue;
+  const a = document.createElement("a");
+  a.href = url; a.target = "_blank"; a.rel = "noopener"; a.ariaLabel = k;
+  a.innerHTML = `<i class="${ikon[k]}"></i>`;
+  $("links").append(a);
+}
+
+// Total penonton: satu angka gabungan dari semua pengunjung
+fetch("https://abacus.jasoncameron.dev/hit/" + DATA.idCounter + "/views")
+  .then(r => r.json())
+  .then(d => $("views").textContent = d.value.toLocaleString("id-ID"))
+  .catch(() => $("views").textContent = "-");
+
+// Musik
+const lagu = $("lagu");
+const waktu = s => Math.floor(s/60) + ":" + String(Math.floor(s%60)).padStart(2,"0");
+const durasi = () => $("dur").textContent = waktu(lagu.duration || 0);
+lagu.onloadedmetadata = durasi; if (lagu.readyState) durasi();
+lagu.ontimeupdate = () => { $("now").textContent = waktu(lagu.currentTime); $("seek").value = lagu.currentTime / lagu.duration * 100 || 0; };
+$("seek").oninput = e => { if (lagu.duration) lagu.currentTime = e.target.value / 100 * lagu.duration; };
+lagu.onplay = () => $("play").innerHTML = '<i class="fa-solid fa-pause"></i>';
+lagu.onpause = () => $("play").innerHTML = '<i class="fa-solid fa-play"></i>';
+$("play").onclick = () => lagu.paused ? lagu.play().catch(()=>{}) : lagu.pause();
+$("mute").onclick = () => { lagu.muted = !lagu.muted; $("mute").innerHTML = `<i class="fa-solid fa-volume-${lagu.muted ? "xmark" : "high"}"></i>`; };
+$("enter").onclick = () => { $("enter").classList.add("hide"); lagu.play().catch(()=>{}); };
+
+// Bintang + kupu-kupu
+const sc = $("stars"), kc = $("kupu"), s = sc.getContext("2d"), k = kc.getContext("2d");
+let W, H, stars, flies;
+const acak = (a,b) => a + Math.random()*(b-a);
+function resize(){
+  const d = devicePixelRatio || 1; W = innerWidth; H = innerHeight;
+  for (const c of [sc,kc]) { c.width = W*d; c.height = H*d; c.style.width = W+"px"; c.style.height = H+"px"; c.getContext("2d").setTransform(d,0,0,d,0,0); }
+  stars = Array.from({length:130}, () => ({x:acak(0,W),y:acak(0,H),r:acak(.4,1.8),v:acak(.1,.45)}));
+}
+resize(); addEventListener("resize", resize);
+flies = Array.from({length:9}, () => ({x:acak(0,W),y:acak(0,H),z:acak(7,15),v:acak(.3,.8),p:acak(0,6),h:acak(195,275)}));
+
+function sayap(f, buka){
+  k.save(); k.scale(buka,1);
+  const g = k.createRadialGradient(0,0,0,0,0,f.z*1.7);
+  g.addColorStop(0,"#fff"); g.addColorStop(1,`hsl(${f.h} 90% 65%)`);
+  k.fillStyle = g;
+  for (const m of [1,-1]) {
+    k.beginPath(); // sayap atas
+    k.moveTo(0,0); k.bezierCurveTo(m*f.z*.4,-f.z*1.5, m*f.z*1.9,-f.z*1.4, m*f.z*1.4,-f.z*.3); k.quadraticCurveTo(m*f.z,f.z*.1,0,0); k.fill();
+    k.beginPath(); // sayap bawah
+    k.moveTo(0,0); k.bezierCurveTo(m*f.z*1.4,0, m*f.z*1.3,f.z*1.3, m*f.z*.5,f.z); k.quadraticCurveTo(m*f.z*.1,f.z*.7,0,0); k.fill();
+  }
+  k.restore();
+  k.fillStyle = "#ddd"; k.beginPath(); k.ellipse(0,0,f.z*.1,f.z*.65,0,0,7); k.fill();
+}
+
+function gambar(t){
+  s.clearRect(0,0,W,H); k.clearRect(0,0,W,H);
+  s.fillStyle = "#fff";
+  for (const b of stars) { b.y += b.v; if (b.y > H) { b.y = 0; b.x = acak(0,W); } s.globalAlpha = .75; s.beginPath(); s.arc(b.x,b.y,b.r,0,7); s.fill(); }
+  for (const f of flies) {
+    f.y -= f.v; const miring = Math.sin(t/900 + f.p); f.x += miring*.7;
+    if (f.y < -40) { f.y = H+40; f.x = acak(0,W); }
+    k.save(); k.translate(f.x,f.y); k.rotate(miring*.35); k.globalAlpha = .7; k.shadowColor = `hsl(${f.h} 90% 65%)`; k.shadowBlur = 12;
+    sayap(f, .2 + .8*Math.abs(Math.cos(t/130 + f.p))); k.restore();
+  }
+  requestAnimationFrame(gambar);
+}
+requestAnimationFrame(gambar);
+</script>
+</body>
+</html>
